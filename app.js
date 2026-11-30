@@ -17,16 +17,23 @@ function applyCssVars() {
 /** @type {Map<string, { reset: () => void, destroy?: () => void, onActivate?: () => void }[]>} */
 const tabControllers = new Map();
 
+function compareItem(id, label) {
+  return `
+    <div class="compare-item">
+      <span class="compare-label">${label}</span>
+      ${createTreatmentMarkup(id, label)}
+    </div>
+  `;
+}
+
 function mountSideBySide(panel) {
   panel.innerHTML = `
     <div class="prototype">
-      <div class="labels" aria-hidden="true">
-        <span>Treatment A — Barber Pole</span>
-        <span>Treatment B — Inline Countdown</span>
-      </div>
       <main class="stage stage-compare">
-        ${createTreatmentMarkup("treatment-a", "Treatment A — Barber Pole")}
-        ${createTreatmentMarkup("treatment-b", "Treatment B — Inline Countdown")}
+        ${compareItem("treatment-a", "Treatment A — Barber Pole")}
+        ${compareItem("treatment-b", "Treatment B — Progress Bar")}
+        ${compareItem("treatment-c", "Treatment C — Inline Countdown")}
+        ${compareItem("treatment-d", "Treatment D — Circular Progress")}
       </main>
     </div>
   `;
@@ -34,13 +41,15 @@ function mountSideBySide(panel) {
   const controllers = [
     createTreatment(panel.querySelector("#treatment-a"), "A"),
     createTreatment(panel.querySelector("#treatment-b"), "B"),
+    createTreatment(panel.querySelector("#treatment-c"), "C"),
+    createTreatment(panel.querySelector("#treatment-d"), "D"),
   ];
   tabControllers.set("compare", controllers);
 }
 
 /**
  * @param {HTMLElement} panel
- * @param {"A" | "B"} treatment
+ * @param {"A" | "B" | "C" | "D"} treatment
  * @param {string} tabId
  * @param {string} title
  */
@@ -152,7 +161,7 @@ mountMultiDevice(
   document.getElementById("panel-multi-b"),
   "B",
   "multi-b",
-  "Treatment B — Inline Countdown",
+  "Treatment B — Progress Bar",
 );
 
 initTabs();

@@ -1,9 +1,12 @@
 import { ANIMATION, TIMER, LAYOUT, COPY } from "./animation-config.js";
 
 /** @typedef {"off" | "allow" | "active"} Phase */
-/** @typedef {"A" | "B"} TreatmentId */
+/** @typedef {"A" | "B" | "C" | "D"} TreatmentId */
 
 const DURATION_MS = TIMER.durationSec * 1000;
+/** Circular progress ring geometry (24×24 viewBox) */
+const CIRCLE_R = 10;
+const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_R;
 
 /**
  * Shared PC treatment markup — single source of truth for DOM structure.
@@ -135,7 +138,8 @@ export function createTreatment(root, treatment, options = {}) {
   function updateActiveContent() {
     const progress = Math.max(0, Math.min(1, state.remainingMs / DURATION_MS));
 
-    if (treatment === "A") {
+    // A = Barber Pole, B = Progress Bar
+    if (treatment === "A" || treatment === "B") {
       const fill = actionEl.querySelector(".progress-fill");
       const label = actionEl.querySelector(".progress-label");
       const wrap = actionEl.querySelector(".progress-wrap");
@@ -145,6 +149,21 @@ export function createTreatment(root, treatment, options = {}) {
       return;
     }
 
+    // D = Circular Progress
+    if (treatment === "D") {
+      const arc = actionEl.querySelector(".circle-arc");
+      const label = actionEl.querySelector(".circle-timer-label");
+      const wrap = actionEl.querySelector(".circle-timer");
+      if (arc) {
+        arc.style.strokeDasharray = `${CIRCLE_CIRCUMFERENCE}`;
+        arc.style.strokeDashoffset = `${CIRCLE_CIRCUMFERENCE * (1 - progress)}`;
+      }
+      if (label) label.textContent = formatTreatmentA(state.remainingMs);
+      if (wrap) wrap.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+      return;
+    }
+
+    // C = Inline Countdown
     const emph = titleEl.querySelector(".time-emph");
     if (emph) emph.textContent = formatTreatmentB(state.remainingMs).emph;
   }
@@ -152,15 +171,16 @@ export function createTreatment(root, treatment, options = {}) {
   function renderActiveContent() {
     const progress = Math.max(0, Math.min(1, state.remainingMs / DURATION_MS));
 
-    if (treatment === "A") {
+    if (treatment === "A" || treatment === "B") {
+      const isSolid = treatment === "B";
       titleEl.innerHTML = `
         <h2>Visible to everyone</h2>
-        <p>Make your PC visible to any nearby device</p>
+        <p>Make your PC visible to any nearby device for 10 minutes</p>
       `;
       actionEl.innerHTML = `
-        <div class="progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress * 100)}">
+        <div class="progress-wrap${isSolid ? " progress-solid" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress * 100)}">
           <div class="progress-fill" style="width:${progress * 100}%">
-            <div class="progress-stripes" aria-hidden="true"></div>
+            ${isSolid ? "" : '<div class="progress-stripes" aria-hidden="true"></div>'}
           </div>
           <span class="progress-label">${formatTreatmentA(state.remainingMs)}</span>
           <button type="button" class="progress-stop" aria-label="Stop NearSense">
@@ -172,23 +192,60 @@ export function createTreatment(root, treatment, options = {}) {
         e.stopPropagation();
         goAllow();
       });
-    } else {
-      const b = formatTreatmentB(state.remainingMs);
+      return;
+    }
+
+    if (treatment === "D") {
+      const dashOffset = CIRCLE_CIRCUMFERENCE * (1 - progress);
       titleEl.innerHTML = `
         <h2>Visible to everyone</h2>
-        <p>${b.prefix}<span class="time-emph">${b.emph}</span></p>
+        <p>Make your PC visible to any nearby device for 10 minutes</p>
       `;
-      actionEl.replaceChildren();
-      const stopBtn = document.createElement("button");
-      stopBtn.type = "button";
-      stopBtn.className = "btn btn-dark stop-btn";
-      stopBtn.textContent = COPY.treatmentBStopLabel;
-      stopBtn.addEventListener("click", (e) => {
+      actionEl.innerHTML = `
+        <div class="circle-timer" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress * 100)}">
+          <span class="circle-timer-label">${formatTreatmentA(state.remainingMs)}</span>
+          <button type="button" class="circle-timer-stop" aria-label="Stop NearSense">
+            <svg class="circle-timer-ring" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <circle
+                class="circle-arc"
+                cx="12"
+                cy="12"
+                r="${CIRCLE_R}"
+                fill="none"
+                stroke="white"
+                stroke-width="2"
+                stroke-linecap="round"
+                transform="rotate(-90 12 12)"
+                style="stroke-dasharray:${CIRCLE_CIRCUMFERENCE};stroke-dashoffset:${dashOffset}"
+              />
+            </svg>
+            <img class="circle-timer-icon" src="./assets/circle-stop.svg" alt="" width="10" height="10" />
+          </button>
+        </div>
+      `;
+      actionEl.querySelector(".circle-timer-stop")?.addEventListener("click", (e) => {
         e.stopPropagation();
         goAllow();
       });
-      actionEl.appendChild(stopBtn);
+      return;
     }
+
+    // C = Inline Countdown
+    const b = formatTreatmentB(state.remainingMs);
+    titleEl.innerHTML = `
+      <h2>Visible to everyone</h2>
+      <p>${b.prefix}<span class="time-emph">${b.emph}</span></p>
+    `;
+    actionEl.replaceChildren();
+    const stopBtn = document.createElement("button");
+    stopBtn.type = "button";
+    stopBtn.className = "btn btn-dark stop-btn";
+    stopBtn.textContent = COPY.treatmentBStopLabel;
+    stopBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goAllow();
+    });
+    actionEl.appendChild(stopBtn);
   }
 
   function renderAllowContent() {
@@ -268,7 +325,8 @@ export function createTreatment(root, treatment, options = {}) {
 
   function tick(ts) {
     if (state.lastTs == null) state.lastTs = ts;
-    const speed = treatment === "A" ? TIMER.demoSpeedA : TIMER.demoSpeedB;
+    // Inline countdown (C) runs real-time; A/B use accelerated demo speed
+    const speed = treatment === "C" ? TIMER.demoSpeedB : TIMER.demoSpeedA;
     const dt = (ts - state.lastTs) * speed;
     state.lastTs = ts;
     state.remainingMs = Math.max(0, state.remainingMs - dt);

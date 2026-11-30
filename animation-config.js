@@ -21,16 +21,16 @@ export const ANIMATION = {
 };
 
 export const COPY = {
-  /** Treatment B active-state CTA */
+  /** Treatment C (Inline Countdown) active-state CTA */
   treatmentBStopLabel: "Stop",
 };
 
 export const TIMER = {
   /** Full visibility window in real seconds (matches "10 minutes") */
   durationSec: 10 * 60,
-  /** Treatment A: accelerated demo (10 = 10 real minutes play in 60s) */
+  /** Treatments A/B: accelerated demo (10 = 10 real minutes play in 60s) */
   demoSpeedA: 10,
-  /** Treatment B: 1 = real-time seconds */
+  /** Treatment C (Inline Countdown): 1 = real-time seconds */
   demoSpeedB: 1,
   /** UI update interval (ms) */
   tickMs: 100,
