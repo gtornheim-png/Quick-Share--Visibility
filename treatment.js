@@ -96,10 +96,10 @@ function formatClock(remainingMs) {
  * Interactive PC NearSense treatment controller.
  * @param {HTMLElement} root
  * @param {TreatmentId} treatment
- * @param {{ onPhaseChange?: (phase: Phase) => void }} [options]
+ * @param {{ onPhaseChange?: (phase: Phase) => void, initialPhase?: Phase }} [options]
  */
 export function createTreatment(root, treatment, options = {}) {
-  const { onPhaseChange } = options;
+  const { onPhaseChange, initialPhase = "off" } = options;
   const statusHit = root.querySelector(".status-hit");
   const menu = root.querySelector(".menu");
   const toggleBtn = root.querySelector(".toggle");
@@ -481,10 +481,20 @@ export function createTreatment(root, treatment, options = {}) {
   scalePanel();
 
   setMenuOpen(true);
-  renderPhase();
+  if (initialPhase === "allow") {
+    goAllow();
+  } else if (initialPhase === "active") {
+    goActive();
+  } else {
+    renderPhase();
+  }
 
   return {
-    reset: goOff,
+    reset() {
+      if (initialPhase === "allow") goAllow();
+      else if (initialPhase === "active") goActive();
+      else goOff();
+    },
     getPhase: () => state.phase,
     destroy() {
       stopTimer();

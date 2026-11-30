@@ -51,12 +51,13 @@ function mountDeterminate(panel) {
     </div>
   `;
 
+  const onByDefault = { initialPhase: /** @type {const} */ ("allow") };
   const controllers = [
-    createTreatment(panel.querySelector("#treatment-a"), "A"),
-    createTreatment(panel.querySelector("#treatment-b"), "B"),
-    createTreatment(panel.querySelector("#treatment-c"), "C"),
-    createTreatment(panel.querySelector("#treatment-d"), "D"),
-    createTreatment(panel.querySelector("#det-g"), "G"),
+    createTreatment(panel.querySelector("#treatment-a"), "A", onByDefault),
+    createTreatment(panel.querySelector("#treatment-b"), "B", onByDefault),
+    createTreatment(panel.querySelector("#treatment-c"), "C", onByDefault),
+    createTreatment(panel.querySelector("#treatment-d"), "D", onByDefault),
+    createTreatment(panel.querySelector("#det-g"), "G", onByDefault),
   ];
   tabControllers.set("compare", controllers);
 }
@@ -71,7 +72,9 @@ function mountIndeterminate(panel) {
   `;
 
   const controllers = [
-    createTreatment(panel.querySelector("#explore-e"), "E"),
+    createTreatment(panel.querySelector("#explore-e"), "E", {
+      initialPhase: "allow",
+    }),
   ];
   tabControllers.set("explore", controllers);
 }
@@ -189,9 +192,9 @@ mountMultiDevice(
 );
 mountMultiDevice(
   document.getElementById("panel-multi-b"),
-  "B",
+  "C",
   "multi-b",
-  "Treatment B — Progress Bar",
+  "Treatment C — Inline Countdown",
 );
 
 initTabs();

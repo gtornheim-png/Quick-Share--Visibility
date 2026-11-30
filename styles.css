@@ -158,15 +158,19 @@ body {
   padding: 12px 24px 0;
 }
 
-/* Prefer full-size panels; wrap so row-2 items align under Treatment A */
+/*
+ * Centered compare grid. auto-fill keeps empty columns so a single
+ * Indeterminate panel stays in the same X as Determinate Treatment A.
+ */
 .stage-compare {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 666px), 666px));
-  justify-content: start;
+  grid-template-columns: repeat(auto-fill, 666px);
+  justify-content: center;
   justify-items: center;
   column-gap: 32px;
   row-gap: 112px;
   max-width: 2100px;
+  width: 100%;
   padding-top: 8px;
   padding-bottom: 28px;
 }
@@ -174,6 +178,12 @@ body {
 /* Top-align so a single Indeterminate panel matches Determinate Treatment A */
 .prototype-compare {
   justify-content: flex-start;
+}
+
+@media (max-width: 720px) {
+  .stage-compare {
+    grid-template-columns: minmax(0, 666px);
+  }
 }
 
 .compare-item {
