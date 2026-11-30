@@ -17,36 +17,6 @@ function applyCssVars() {
 /** @type {Map<string, { reset: () => void, destroy?: () => void, onActivate?: () => void }[]>} */
 const tabControllers = new Map();
 
-function compareItem(id, label) {
-  return `
-    <div class="compare-item">
-      <span class="compare-label">${label}</span>
-      ${createTreatmentMarkup(id, label)}
-    </div>
-  `;
-}
-
-function mountSideBySide(panel) {
-  panel.innerHTML = `
-    <div class="prototype">
-      <main class="stage stage-compare">
-        ${compareItem("treatment-a", "Treatment A — Barber Pole")}
-        ${compareItem("treatment-b", "Treatment B — Progress Bar")}
-        ${compareItem("treatment-c", "Treatment C — Inline Countdown")}
-        ${compareItem("treatment-d", "Treatment D — Circular Progress")}
-      </main>
-    </div>
-  `;
-
-  const controllers = [
-    createTreatment(panel.querySelector("#treatment-a"), "A"),
-    createTreatment(panel.querySelector("#treatment-b"), "B"),
-    createTreatment(panel.querySelector("#treatment-c"), "C"),
-    createTreatment(panel.querySelector("#treatment-d"), "D"),
-  ];
-  tabControllers.set("compare", controllers);
-}
-
 function exploreItem(id, title, blurb) {
   return `
     <div class="compare-item explore-item">
@@ -59,18 +29,43 @@ function exploreItem(id, title, blurb) {
   `;
 }
 
-function mountExplorations(panel) {
+function compareItem(id, label) {
+  return `
+    <div class="compare-item">
+      <span class="compare-label">${label}</span>
+      ${createTreatmentMarkup(id, label)}
+    </div>
+  `;
+}
+
+function mountDeterminate(panel) {
   panel.innerHTML = `
-    <div class="prototype">
-      <p class="explore-intro">
-        How might we show how long the PC stays visible to everyone?
-      </p>
-      <main class="stage stage-compare stage-explore">
-        ${exploreItem(
-          "explore-e",
-          "Exact clock",
-          "Minutes:seconds as the primary signal, with motion that shows the system is still active.",
-        )}
+    <div class="prototype prototype-compare">
+      <main class="stage stage-compare">
+        ${compareItem("treatment-a", "Treatment A — Barber Pole")}
+        ${compareItem("treatment-b", "Treatment B — Progress Bar")}
+        ${compareItem("treatment-c", "Treatment C — Inline Countdown")}
+        ${compareItem("treatment-d", "Treatment D — Circular Countdown")}
+        ${compareItem("det-g", "Treatment E")}
+      </main>
+    </div>
+  `;
+
+  const controllers = [
+    createTreatment(panel.querySelector("#treatment-a"), "A"),
+    createTreatment(panel.querySelector("#treatment-b"), "B"),
+    createTreatment(panel.querySelector("#treatment-c"), "C"),
+    createTreatment(panel.querySelector("#treatment-d"), "D"),
+    createTreatment(panel.querySelector("#det-g"), "G"),
+  ];
+  tabControllers.set("compare", controllers);
+}
+
+function mountIndeterminate(panel) {
+  panel.innerHTML = `
+    <div class="prototype prototype-compare">
+      <main class="stage stage-compare">
+        ${compareItem("explore-e", "Treatment A")}
       </main>
     </div>
   `;
@@ -83,7 +78,7 @@ function mountExplorations(panel) {
 
 /**
  * @param {HTMLElement} panel
- * @param {"A" | "B" | "C" | "D" | "E" | "F"} treatment
+ * @param {"A" | "B" | "C" | "D" | "E" | "G"} treatment
  * @param {string} tabId
  * @param {string} title
  */
@@ -184,8 +179,8 @@ function initTabs() {
 
 applyCssVars();
 
-mountSideBySide(document.getElementById("panel-compare"));
-mountExplorations(document.getElementById("panel-explore"));
+mountDeterminate(document.getElementById("panel-compare"));
+mountIndeterminate(document.getElementById("panel-explore"));
 mountMultiDevice(
   document.getElementById("panel-multi-a"),
   "A",

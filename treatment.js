@@ -1,7 +1,7 @@
 import { ANIMATION, TIMER, LAYOUT, COPY } from "./animation-config.js";
 
 /** @typedef {"off" | "allow" | "active"} Phase */
-/** @typedef {"A" | "B" | "C" | "D" | "E" | "F"} TreatmentId */
+/** @typedef {"A" | "B" | "C" | "D" | "E" | "G"} TreatmentId */
 
 const DURATION_MS = TIMER.durationSec * 1000;
 /** Circular progress ring geometry (24×24 viewBox) */
@@ -92,10 +92,6 @@ function formatClock(remainingMs) {
   return `${sec} second${sec === 1 ? "" : "s"}`;
 }
 
-function minutesLeft(remainingMs) {
-  return Math.max(0, Math.ceil(remainingMs / 60000));
-}
-
 /**
  * Interactive PC NearSense treatment controller.
  * @param {HTMLElement} root
@@ -183,15 +179,14 @@ export function createTreatment(root, treatment, options = {}) {
       return;
     }
 
-    // F = Minute segments
-    if (treatment === "F") {
-      const mins = minutesLeft(state.remainingMs);
-      const label = actionEl.querySelector(".segment-timer-label");
-      const segs = actionEl.querySelectorAll(".segment-tick");
-      segs.forEach((seg, i) => {
-        seg.classList.toggle("is-on", i < mins);
-      });
+    // G = Underline countdown (determinate thin bar)
+    if (treatment === "G") {
+      const fill = actionEl.querySelector(".underline-timer-fill");
+      const label = actionEl.querySelector(".underline-timer-label");
+      const wrap = actionEl.querySelector(".underline-timer");
+      if (fill) fill.style.width = `${progress * 100}%`;
       if (label) label.textContent = formatTreatmentA(state.remainingMs);
+      if (wrap) wrap.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
       return;
     }
 
@@ -288,26 +283,23 @@ export function createTreatment(root, treatment, options = {}) {
       return;
     }
 
-    if (treatment === "F") {
-      const mins = minutesLeft(state.remainingMs);
-      const ticks = Array.from({ length: 10 }, (_, i) => {
-        const on = i < mins ? " is-on" : "";
-        return `<span class="segment-tick${on}"></span>`;
-      }).join("");
+    if (treatment === "G") {
       titleEl.innerHTML = `
         <h2>Visible to everyone</h2>
         <p>Make your PC visible to any nearby device for 10 minutes</p>
       `;
       actionEl.innerHTML = `
-        <div class="segment-timer">
-          <span class="segment-timer-label">${formatTreatmentA(state.remainingMs)}</span>
-          <div class="segment-row" aria-hidden="true">${ticks}</div>
-          <button type="button" class="segment-timer-stop" aria-label="Stop NearSense">
+        <div class="underline-timer" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress * 100)}">
+          <span class="underline-timer-label">${formatTreatmentA(state.remainingMs)}</span>
+          <div class="underline-timer-track" aria-hidden="true">
+            <div class="underline-timer-fill" style="width:${progress * 100}%"></div>
+          </div>
+          <button type="button" class="underline-timer-stop" aria-label="Stop NearSense">
             <img src="./assets/stop.svg" alt="" />
           </button>
         </div>
       `;
-      actionEl.querySelector(".segment-timer-stop")?.addEventListener("click", (e) => {
+      actionEl.querySelector(".underline-timer-stop")?.addEventListener("click", (e) => {
         e.stopPropagation();
         goAllow();
       });
