@@ -1,7 +1,7 @@
 import { ANIMATION, TIMER, LAYOUT, COPY } from "./animation-config.js";
 
 /** @typedef {"off" | "allow" | "active"} Phase */
-/** @typedef {"A" | "B" | "C" | "D"} TreatmentId */
+/** @typedef {"A" | "B" | "C" | "D" | "E" | "F"} TreatmentId */
 
 const DURATION_MS = TIMER.durationSec * 1000;
 /** Circular progress ring geometry (24×24 viewBox) */
@@ -81,6 +81,19 @@ function formatTreatmentB(remainingMs) {
     prefix: "Your PC will be visible to any device for another ",
     emph: `${clock} minutes`,
   };
+}
+
+function formatClock(remainingMs) {
+  const sec = Math.max(0, Math.ceil(remainingMs / 1000));
+  if (sec >= 60) {
+    const mins = Math.ceil(sec / 60);
+    return `${mins} minute${mins === 1 ? "" : "s"}`;
+  }
+  return `${sec} second${sec === 1 ? "" : "s"}`;
+}
+
+function minutesLeft(remainingMs) {
+  return Math.max(0, Math.ceil(remainingMs / 60000));
 }
 
 /**
@@ -163,6 +176,25 @@ export function createTreatment(root, treatment, options = {}) {
       return;
     }
 
+    // E = Exact clock + indeterminate loader
+    if (treatment === "E") {
+      const timeEl = actionEl.querySelector(".clock-timer-time");
+      if (timeEl) timeEl.textContent = formatClock(state.remainingMs);
+      return;
+    }
+
+    // F = Minute segments
+    if (treatment === "F") {
+      const mins = minutesLeft(state.remainingMs);
+      const label = actionEl.querySelector(".segment-timer-label");
+      const segs = actionEl.querySelectorAll(".segment-tick");
+      segs.forEach((seg, i) => {
+        seg.classList.toggle("is-on", i < mins);
+      });
+      if (label) label.textContent = formatTreatmentA(state.remainingMs);
+      return;
+    }
+
     // C = Inline Countdown
     const emph = titleEl.querySelector(".time-emph");
     if (emph) emph.textContent = formatTreatmentB(state.remainingMs).emph;
@@ -224,6 +256,58 @@ export function createTreatment(root, treatment, options = {}) {
         </div>
       `;
       actionEl.querySelector(".circle-timer-stop")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goAllow();
+      });
+      return;
+    }
+
+    if (treatment === "E") {
+      titleEl.innerHTML = `
+        <h2>Visible to everyone</h2>
+        <p>Make your PC visible to any nearby device for 10 minutes</p>
+      `;
+      actionEl.innerHTML = `
+        <div class="clock-timer" role="status" aria-live="polite">
+          <div class="clock-timer-readout">
+            <span class="clock-timer-time">${formatClock(state.remainingMs)}</span>
+            <span class="clock-timer-suffix">left</span>
+          </div>
+          <div class="clock-timer-track" aria-hidden="true">
+            <div class="clock-timer-indeterminate"></div>
+          </div>
+          <button type="button" class="clock-timer-stop" aria-label="Stop NearSense">
+            <img src="./assets/stop.svg" alt="" />
+          </button>
+        </div>
+      `;
+      actionEl.querySelector(".clock-timer-stop")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goAllow();
+      });
+      return;
+    }
+
+    if (treatment === "F") {
+      const mins = minutesLeft(state.remainingMs);
+      const ticks = Array.from({ length: 10 }, (_, i) => {
+        const on = i < mins ? " is-on" : "";
+        return `<span class="segment-tick${on}"></span>`;
+      }).join("");
+      titleEl.innerHTML = `
+        <h2>Visible to everyone</h2>
+        <p>Make your PC visible to any nearby device for 10 minutes</p>
+      `;
+      actionEl.innerHTML = `
+        <div class="segment-timer">
+          <span class="segment-timer-label">${formatTreatmentA(state.remainingMs)}</span>
+          <div class="segment-row" aria-hidden="true">${ticks}</div>
+          <button type="button" class="segment-timer-stop" aria-label="Stop NearSense">
+            <img src="./assets/stop.svg" alt="" />
+          </button>
+        </div>
+      `;
+      actionEl.querySelector(".segment-timer-stop")?.addEventListener("click", (e) => {
         e.stopPropagation();
         goAllow();
       });
@@ -325,7 +409,7 @@ export function createTreatment(root, treatment, options = {}) {
 
   function tick(ts) {
     if (state.lastTs == null) state.lastTs = ts;
-    // Inline countdown (C) runs real-time; A/B use accelerated demo speed
+    // C (inline) runs real-time; A/B/D/E use accelerated demo speed
     const speed = treatment === "C" ? TIMER.demoSpeedB : TIMER.demoSpeedA;
     const dt = (ts - state.lastTs) * speed;
     state.lastTs = ts;

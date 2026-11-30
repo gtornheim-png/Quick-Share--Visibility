@@ -47,9 +47,43 @@ function mountSideBySide(panel) {
   tabControllers.set("compare", controllers);
 }
 
+function exploreItem(id, title, blurb) {
+  return `
+    <div class="compare-item explore-item">
+      <div class="explore-meta">
+        <span class="compare-label">${title}</span>
+        <p class="explore-blurb">${blurb}</p>
+      </div>
+      ${createTreatmentMarkup(id, title)}
+    </div>
+  `;
+}
+
+function mountExplorations(panel) {
+  panel.innerHTML = `
+    <div class="prototype">
+      <p class="explore-intro">
+        How might we show how long the PC stays visible to everyone?
+      </p>
+      <main class="stage stage-compare stage-explore">
+        ${exploreItem(
+          "explore-e",
+          "Exact clock",
+          "Minutes:seconds as the primary signal, with motion that shows the system is still active.",
+        )}
+      </main>
+    </div>
+  `;
+
+  const controllers = [
+    createTreatment(panel.querySelector("#explore-e"), "E"),
+  ];
+  tabControllers.set("explore", controllers);
+}
+
 /**
  * @param {HTMLElement} panel
- * @param {"A" | "B" | "C" | "D"} treatment
+ * @param {"A" | "B" | "C" | "D" | "E" | "F"} treatment
  * @param {string} tabId
  * @param {string} title
  */
@@ -151,6 +185,7 @@ function initTabs() {
 applyCssVars();
 
 mountSideBySide(document.getElementById("panel-compare"));
+mountExplorations(document.getElementById("panel-explore"));
 mountMultiDevice(
   document.getElementById("panel-multi-a"),
   "A",

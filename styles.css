@@ -639,6 +639,196 @@ body {
   filter: brightness(1.15);
 }
 
+/* Exploration E — exact clock + thin track */
+.clock-timer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 30px;
+  padding: 0 36px 0 14px;
+  border-radius: 99px;
+  background: var(--btn-dark);
+  overflow: hidden;
+}
+
+.clock-timer-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1;
+  z-index: 1;
+}
+
+.clock-timer-time,
+.clock-timer-suffix {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-timer-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.clock-timer-indeterminate {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36%;
+  border-radius: 2px;
+  background: #024ad8;
+  animation: clock-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes clock-indeterminate {
+  0% {
+    left: -36%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+.clock-timer-stop {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+  border-radius: 50%;
+}
+
+.clock-timer-stop img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.clock-timer-stop:hover {
+  filter: brightness(1.15);
+}
+
+/* Exploration F — minute segments */
+.segment-timer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 30px;
+  padding: 0 36px 0 12px;
+  border-radius: 99px;
+  background: var(--btn-dark);
+  overflow: hidden;
+}
+
+.segment-timer-label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  z-index: 1;
+}
+
+.segment-row {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  height: 4px;
+}
+
+.segment-tick {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 200ms ease;
+}
+
+.segment-tick.is-on {
+  background: #0d2e74;
+}
+
+.segment-timer-stop {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+  border-radius: 50%;
+}
+
+.segment-timer-stop img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.segment-timer-stop:hover {
+  filter: brightness(1.15);
+}
+
+/* Explorations tab */
+.explore-intro {
+  max-width: 2100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 4px 24px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+}
+
+.explore-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.explore-blurb {
+  margin: 0;
+  max-width: 34em;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.stage-explore {
+  padding-top: 16px;
+}
+
 /* Content swap fade */
 .menu-phase {
   transition: opacity calc(var(--menu-ms) * 0.7) var(--ease);
